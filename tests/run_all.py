@@ -20,4 +20,14 @@ for doc in ("broken.indd", "clean.indd"):
         except ToolError as e:
             r = "ToolError: " + str(e)
         print("--", name, "|", r if isinstance(r, str) else json.dumps(r, ensure_ascii=False))
+# export_idml: writes once, then refuses to overwrite. The exported IDML is then read as input.
+target = folder / "export-test.idml"
+if target.exists():
+    target.unlink()
+for attempt in (1, 2):
+    try:
+        print(f"-- export_idml attempt {attempt} |", s.export_idml(str(folder / "broken.indd"), str(target))["result"])
+    except ToolError as e:
+        print(f"-- export_idml attempt {attempt} | ToolError: {e}")
+print("-- pasteboard on the exported IDML |", json.dumps(s.list_pasteboard_items(str(target))["result"]))
 print("documents left open:", s.list_open_documents())

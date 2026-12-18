@@ -1,4 +1,4 @@
-"""Build two test documents in OUT (default: ./fixtures):
+"""Build two test documents in an empty folder OUT (default: ./fixtures):
 
   broken.indd - one problem for each tool
   clean.indd  - the same document without the problems (negative control)
@@ -76,7 +76,7 @@ finally { app.scriptPreferences.userInteractionLevel = old; app.scriptPreference
 def main():
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "fixtures").resolve()
     out.mkdir(parents=True, exist_ok=True)
-    for name in ("broken.indd", "clean.indd"):
+    for name in ("broken.indd", "clean.indd", "photo.png"):
         if (out / name).exists():
             sys.exit(f"Already exists: {out / name}")
     image = out / "photo.png"

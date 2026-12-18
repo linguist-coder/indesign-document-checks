@@ -96,13 +96,15 @@ function lcGetDoc() {
 }
 
 function lcWithDoc(fn) {
-    var got = lcGetDoc();
+    var got = lcGetDoc(), data, closeError = null;
     try {
-        var data = fn(got.doc);
-        return {document: got.opened ? File(ARGS.document).name : got.doc.name, opened_for_this_call: got.opened, result: data};
+        data = fn(got.doc);
     } finally {
-        if (got.opened) { try { got.doc.close(SaveOptions.NO); } catch (e) {} }
+        if (got.opened) { try { got.doc.close(SaveOptions.NO); } catch (e) { closeError = String(e.message || e); } }
     }
+    var out = {document: got.opened ? File(ARGS.document).name : got.doc.name, opened_for_this_call: got.opened, result: data};
+    if (closeError) out.warning = 'The file was opened for this check and could not be closed (' + closeError + '). Close it in InDesign without saving.';
+    return out;
 }
 
 // --- actions without a vendor script ---
@@ -188,7 +190,7 @@ function lcStyleOverrides(doc) {
         }
         var rows = listOverrides(doc, hits[0], xml);
         if (typeof rows === 'string') throw lcFail(rows);
-        return {style: lcStyleKey(hits[0]), held_by_style: rows};
+        return lcCleanupNote({style: lcStyleKey(hits[0]), held_by_style: rows});
     }
     var out = [];
     for (i = 0; i < styles.length; i++) {
@@ -199,7 +201,13 @@ function lcStyleOverrides(doc) {
         out.push({style: lcStyleKey(styles[i]), based_on: styles[i].basedOn.name,
                   settings_held: r.length, held_with_same_value_as_parent: same});
     }
-    return {styles: out};
+    return lcCleanupNote({styles: out});
+}
+
+// The style check exports a temporary IDML. Report files it could not delete.
+function lcCleanupNote(r) {
+    if (SO_CLEANUP_ERRORS.length) r.temporary_files_not_removed = SO_CLEANUP_ERRORS;
+    return r;
 }
 
 function lcRun() {
