@@ -1,6 +1,6 @@
 [project]
 name = "indesign-document-checks"
-version = "1.0.1"
+version = "1.0.2"
 description = "MCP server: read-only checks on InDesign documents, plus IDML export (Windows)"
 requires-python = ">=3.10"
 dependencies = ["mcp==2.3.0", "pywin32==312"]

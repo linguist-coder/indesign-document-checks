@@ -34,17 +34,17 @@ Then ask, for example:
 - "Is the table of contents in C:\Jobs\manual.indd up to date?"
 - "Which settings does the Caption style hold itself?"
 
-Name an open document, or the full path of an .indd or .idml file. If two open documents have the same name, give the full path. An open document is read with its unsaved changes and stays open. A file that is not open is opened without a window and closed without saving.
+Name an open document, or the full path of an .indd or .idml file. If two open documents have the same name, give the full path. An open document is read with its unsaved changes and stays open. A file that is not open is opened without a window, and the server tries to close it without saving. If that fails, the tool says so.
 
 ## What Claude sees
 
 The tools send Claude their findings, not the document: heading text, TOC lines, short paragraph excerpts, paths of documents and links, text on the pasteboard, and style names and values. No page images are made. Use it only with documents you may share with your AI provider.
 
-The style check exports a temporary IDML to your temp folder, unpacks it and deletes both. If a file cannot be deleted, the tool reports it.
+The style check exports a temporary IDML to your temp folder, unpacks it and tries to delete both. Files it could not delete are listed in the tool's answer, and can remain on disk.
 
 ## Tests
 
-`tests/make_fixtures.py` builds two documents in an empty folder: `broken.indd` with one problem for each check, and `clean.indd` without them. `tests/run_all.py` runs every tool on both, then exports an IDML twice (the second time must be refused) and reads the exported IDML. In InDesign 22.0 every check found its problem in `broken.indd` and reported nothing in `clean.indd`, except the style check, which lists the one setting both files hold on purpose (Caption size 8 pt, Body 10 pt).
+`tests/make_fixtures.py` builds two documents in an empty folder: `broken.indd` with one problem for each check, and `clean.indd` without them. `tests/run_all.py` runs the five checks on both. It then exports `broken.indd` to a new IDML twice (the second time must be refused), runs the pasteboard check on that IDML, and asks for a style that does not exist. In InDesign 22.0 every check found its problem in `broken.indd` and reported nothing in `clean.indd`, except the style check, which lists the one setting both files hold on purpose (Caption size 8 pt, Body 10 pt).
 
 ```powershell
 uv run python tests\make_fixtures.py fixtures

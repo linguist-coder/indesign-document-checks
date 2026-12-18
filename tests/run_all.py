@@ -1,5 +1,5 @@
 """Run every tool on broken.indd and clean.indd and print the results."""
-import json, sys
+import json, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
 import server as s  # noqa: E402
@@ -21,13 +21,15 @@ for doc in ("broken.indd", "clean.indd"):
             r = "ToolError: " + str(e)
         print("--", name, "|", r if isinstance(r, str) else json.dumps(r, ensure_ascii=False))
 # export_idml: writes once, then refuses to overwrite. The exported IDML is then read as input.
-target = folder / "export-test.idml"
-if target.exists():
-    target.unlink()
+target = folder / f"export-test-{int(time.time())}.idml"  # new name every run, nothing is deleted
 for attempt in (1, 2):
     try:
         print(f"-- export_idml attempt {attempt} |", s.export_idml(str(folder / "broken.indd"), str(target))["result"])
     except ToolError as e:
         print(f"-- export_idml attempt {attempt} | ToolError: {e}")
 print("-- pasteboard on the exported IDML |", json.dumps(s.list_pasteboard_items(str(target))["result"]))
+try:
+    s.list_style_overrides(str(folder / "broken.indd"), "No such style")
+except ToolError as e:
+    print("-- style that does not exist | ToolError:", e)
 print("documents left open:", s.list_open_documents())
