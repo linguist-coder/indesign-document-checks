@@ -96,19 +96,20 @@ function lcGetDoc() {
 }
 
 function lcErrorText(e) {
+    if (e === null || e === undefined) return 'The check stopped without an error message.';
     return String(e.message || e) + (e.lcMessage || !e.line ? '' : ' (script line ' + e.line + ')');
 }
 
 // Runs fn on the document. Closes a document it opened, also when fn fails, and reports a
 // close failure or leftover temporary files in the result or in the error message.
 function lcWithDoc(fn) {
-    var got = lcGetDoc(), data, err = null, notes = [];
-    try { data = fn(got.doc); } catch (e) { err = e; }
+    var got = lcGetDoc(), data, err = null, failed = false, notes = [];
+    try { data = fn(got.doc); } catch (e) { err = e; failed = true; }
     if (got.opened) {
         try { got.doc.close(SaveOptions.NO); }
         catch (e2) { notes.push('The file was opened for this check and could not be closed (' + String(e2.message || e2) + '). Close it in InDesign without saving.'); }
     }
-    if (err) {
+    if (failed) {
         if (typeof SO_CLEANUP_ERRORS !== 'undefined' && SO_CLEANUP_ERRORS.length) {
             notes.push('Temporary files that could not be deleted: ' + SO_CLEANUP_ERRORS.join(', '));
         }

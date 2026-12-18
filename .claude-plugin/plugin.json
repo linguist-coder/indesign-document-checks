@@ -1,7 +1,7 @@
 {
   "name": "indesign-document-checks",
   "displayName": "InDesign Document Checks",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Read-only checks on open InDesign documents: heading numbering, table of contents, missing links, pasteboard objects and style settings, plus IDML export. Windows, InDesign must be running.",
   "author": {
     "name": "Linguist Coder",

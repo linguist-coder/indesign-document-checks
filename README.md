@@ -40,7 +40,7 @@ Name an open document, or the full path of an .indd or .idml file. If two open d
 
 The tools send Claude their findings, not the document: heading text, TOC lines, short paragraph excerpts, paths of documents and links, text on the pasteboard, and style names and values. No page images are made. Use it only with documents you may share with your AI provider.
 
-The style check exports a temporary IDML to your temp folder, unpacks it and tries to delete both. Files it could not delete are listed in the tool's answer, and can remain on disk.
+The style check exports a temporary IDML file and unpacks it in your temp folder. It tries to delete the IDML file and the unpacked folder. If that fails, the tool reports the file or folder that may remain on disk.
 
 ## Tests
 
