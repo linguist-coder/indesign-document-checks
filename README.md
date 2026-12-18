@@ -1,0 +1,54 @@
+# indesign-document-checks
+
+A Claude Code plugin with a local MCP server that checks an InDesign document and reports what it finds. Ask Claude "check this document before export" and it reads heading numbering, the table of contents, links, the pasteboard and style settings. It changes nothing in the document.
+
+The checks come from my free InDesign scripts. Three run their original code unchanged:
+
+| Tool | What it reports | Script |
+|---|---|---|
+| `check_heading_numbering` | Number fields and restart settings that give 2.2.2, 0.1, 1.0.1 or 3.3 after chapter 3, paragraphs whose numbering differs from their style, skipped levels | [indesign-numbering-check](https://github.com/linguist-coder/indesign-numbering-check) |
+| `check_table_of_contents` | Headings missing from the TOC, page numbers that moved, TOC lines with no heading | [indesign-toc-check](https://github.com/linguist-coder/indesign-toc-check) |
+| `list_style_overrides` | Settings a style holds itself instead of taking them from its Based On style, including ones with the same value as the parent | [indesign-style-overrides](https://github.com/linguist-coder/indesign-style-overrides) |
+| `list_link_problems` | Missing, modified and inaccessible links with their stored path and page | [indesign-missing-links-report](https://github.com/linguist-coder/indesign-missing-links-report) (rewritten) |
+| `list_pasteboard_items` | Objects on the pasteboard: type, spread, layer, text | [indesign-pasteboard-cleaner](https://github.com/linguist-coder/indesign-pasteboard-cleaner) (the count only, nothing is deleted) |
+| `list_open_documents` | Open documents with path, unsaved changes and page count | |
+| `export_idml` | Writes an IDML file next to the .indd. Never overwrites a file. | [indesign-export-idml](https://github.com/linguist-coder/indesign-export-idml) (one document) |
+
+## What you need
+
+- Windows with InDesign running. Tested with InDesign 2027 (22.0). The server talks to InDesign through Windows COM, so it does not work on a Mac.
+- [Claude Code](https://code.claude.com/docs/en/overview)
+- [uv](https://docs.astral.sh/uv/) (`winget install astral-sh.uv`). The first start installs two Python packages, `mcp` and `pywin32`.
+
+## Install
+
+In Claude Code, type:
+
+```
+/plugin install indesign-document-checks --marketplace linguist-coder/idml-precheck
+```
+
+Then ask, for example:
+
+- "Check the open InDesign document before I export it."
+- "Is the table of contents in C:\Jobs\manual.indd up to date?"
+- "Which settings does the Caption style hold itself?"
+
+Name an open document, or the full path of an .indd or .idml file. A file that is not open is opened without a window and closed without saving.
+
+## What Claude sees
+
+The tools send Claude the results: heading text, TOC lines, file paths of links, text on the pasteboard and style names. Use it only with documents you may share with your AI provider.
+
+## Tests
+
+`tests/make_fixtures.py` builds two documents: `broken.indd` with one problem for each check, and `clean.indd` without them. `tests/run_all.py` runs every tool on both. In InDesign 22.0 every check found its problem in `broken.indd` and reported nothing in `clean.indd`, except the style check, which lists the one setting both files hold on purpose (Caption size 8 pt, Body 10 pt).
+
+```powershell
+uv run python tests\make_fixtures.py fixtures
+uv run python tests\run_all.py fixtures
+```
+
+## License
+
+MIT. The scripts in `server/vendor` are copies of the repositories linked above, also MIT.
