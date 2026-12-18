@@ -45,6 +45,22 @@ function restartOf(o) {
 }
 
 // Placeholders in a Number field: "#" or "1".."9". "^^" is a literal caret.
+// The Number field with the number part rewritten as ^1.^2... up to this level.
+// Text before the first number placeholder and after the last one (such as a tab) is kept.
+function suggestedField(ex, lv) {
+    var first = -1, last = -1, i = 0, own = [];
+    while (i < ex.length) {
+        if (ex.charAt(i) === "^" && i + 1 < ex.length) {
+            var c = ex.charAt(i + 1);
+            if (c === "#" || (c >= "1" && c <= "9")) { if (first < 0) { first = i; } last = i + 2; }
+            i += 2;
+        } else { i++; }
+    }
+    for (i = 1; i <= lv; i++) { own.push("^" + i); }
+    if (first < 0) { return own.join("."); }
+    return ex.substring(0, first) + own.join(".") + ex.substring(last);
+}
+
 function placeholders(ex) {
     var out = [], i = 0;
     while (i < ex.length) {
@@ -174,9 +190,7 @@ function checkNumbering(doc) {
         var ph = placeholders(ex), hashes = 0;
         for (j = 0; j < ph.length; j++) { if (ph[j] === "#") { hashes++; } }
         if (hashes > 1) {
-            var use = [];
-            for (j = 1; j <= lv; j++) { use.push("^" + j); }
-            issues.push(name + ": the Number field contains ^# " + hashes + " times. Each of those positions shows this level's number. Use " + use.join(".") + ".");
+            issues.push(name + ": the Number field contains ^# " + hashes + " times. Each of those positions shows this level's number. Change the field to \"" + suggestedField(ex, lv) + "\" (without the quotes).");
         }
         if (!has(ph, "#") && !has(ph, String(lv))) {
             if (lv === 1) {
@@ -185,7 +199,7 @@ function checkNumbering(doc) {
                 var own = [];
                 for (j = 1; j <= lv; j++) { own.push("^" + j); }
                 if (/^(\s|\^[tm><|.\/(])*$/.test(ex)) {
-                    issues.push(name + ": the Number field is blank or contains only spacing." + (lv === 2 ? " In my tests, the first subsection showed 1.0.1." : "") + " Enter " + own.join(".") + "^t to show the number followed by a tab.");
+                    issues.push(name + ": the Number field is blank or contains only spacing." + (lv === 2 ? " In my tests, the first subsection showed 1.0.1." : "") + " Enter \"" + own.join(".") + "^t\" (without the quotes) to show the number followed by a tab.");
                 } else {
                     issues.push(name + ": the Number field has no ^" + lv + " or ^#. If you want this level's number to appear here, add ^" + lv + " where it should print.");
                 }

@@ -17,6 +17,7 @@ The checks come from my free InDesign scripts. Three call the same checking func
 ## What you need
 
 - Windows with InDesign running. Tested with InDesign 2027 (22.0). The server talks to InDesign through Windows COM, so it does not work on a Mac.
+- With two versions of InDesign installed, the server talks to the one registered as `InDesign.Application`. Starting another version can change that. To pick one, set `INDESIGN_PROGID` (for example `InDesign.Application.2027`) before you start Claude Code.
 - [Claude Code](https://code.claude.com/docs/en/overview) 2.1.275 or later
 - [uv](https://docs.astral.sh/uv/) (`winget install astral-sh.uv`). Open a new PowerShell window afterwards, check `uv --version`, and start Claude Code from there. The first start installs `mcp`, `pywin32` and their dependencies.
 
