@@ -2,7 +2,7 @@
 
 A Claude Code plugin with a local MCP server that checks an InDesign document and reports what it finds. Ask Claude "check this document before export" and it reads heading numbering, the table of contents, links, the pasteboard and style settings. It changes nothing in the document.
 
-The checks come from my free InDesign scripts. Three run their original code unchanged:
+The checks come from my free InDesign scripts. Three call the same checking functions as the original scripts, without their alerts and dialogs:
 
 | Tool | What it reports | Script |
 |---|---|---|
@@ -10,15 +10,15 @@ The checks come from my free InDesign scripts. Three run their original code unc
 | `check_table_of_contents` | Headings missing from the TOC, page numbers that moved, TOC lines with no heading | [indesign-toc-check](https://github.com/linguist-coder/indesign-toc-check) |
 | `list_style_overrides` | Settings a style holds itself instead of taking them from its Based On style, including ones with the same value as the parent | [indesign-style-overrides](https://github.com/linguist-coder/indesign-style-overrides) |
 | `list_link_problems` | Missing, modified and inaccessible links with their stored path and page | [indesign-missing-links-report](https://github.com/linguist-coder/indesign-missing-links-report) (rewritten) |
-| `list_pasteboard_items` | Objects on the pasteboard: type, spread, layer, text | [indesign-pasteboard-cleaner](https://github.com/linguist-coder/indesign-pasteboard-cleaner) (the count only, nothing is deleted) |
+| `list_pasteboard_items` | Objects on the pasteboard: type, spread, layer, text | [indesign-pasteboard-cleaner](https://github.com/linguist-coder/indesign-pasteboard-cleaner) (lists objects, deletes nothing) |
 | `list_open_documents` | Open documents with path, unsaved changes and page count | |
 | `export_idml` | Writes an IDML file next to the .indd. Never overwrites a file. | [indesign-export-idml](https://github.com/linguist-coder/indesign-export-idml) (one document) |
 
 ## What you need
 
 - Windows with InDesign running. Tested with InDesign 2027 (22.0). The server talks to InDesign through Windows COM, so it does not work on a Mac.
-- [Claude Code](https://code.claude.com/docs/en/overview)
-- [uv](https://docs.astral.sh/uv/) (`winget install astral-sh.uv`). The first start installs two Python packages, `mcp` and `pywin32`.
+- [Claude Code](https://code.claude.com/docs/en/overview) 2.1.275 or later
+- [uv](https://docs.astral.sh/uv/) (`winget install astral-sh.uv`). Open a new PowerShell window afterwards, check `uv --version`, and start Claude Code from there. The first start installs `mcp`, `pywin32` and their dependencies.
 
 ## Install
 
@@ -34,15 +34,17 @@ Then ask, for example:
 - "Is the table of contents in C:\Jobs\manual.indd up to date?"
 - "Which settings does the Caption style hold itself?"
 
-Name an open document, or the full path of an .indd or .idml file. A file that is not open is opened without a window and closed without saving.
+Name an open document, or the full path of an .indd or .idml file. If two open documents have the same name, give the full path. An open document is read with its unsaved changes and stays open. A file that is not open is opened without a window and closed without saving.
 
 ## What Claude sees
 
-The tools send Claude the results: heading text, TOC lines, file paths of links, text on the pasteboard and style names. Use it only with documents you may share with your AI provider.
+The tools send Claude their findings, not the document: heading text, TOC lines, short paragraph excerpts, paths of documents and links, text on the pasteboard, and style names and values. No page images are made. Use it only with documents you may share with your AI provider.
+
+The style check exports a temporary IDML to your temp folder, unpacks it and deletes both. If a file cannot be deleted, the tool reports it.
 
 ## Tests
 
-`tests/make_fixtures.py` builds two documents: `broken.indd` with one problem for each check, and `clean.indd` without them. `tests/run_all.py` runs every tool on both. In InDesign 22.0 every check found its problem in `broken.indd` and reported nothing in `clean.indd`, except the style check, which lists the one setting both files hold on purpose (Caption size 8 pt, Body 10 pt).
+`tests/make_fixtures.py` builds two documents in an empty folder: `broken.indd` with one problem for each check, and `clean.indd` without them. `tests/run_all.py` runs every tool on both, then exports an IDML twice (the second time must be refused) and reads the exported IDML. In InDesign 22.0 every check found its problem in `broken.indd` and reported nothing in `clean.indd`, except the style check, which lists the one setting both files hold on purpose (Caption size 8 pt, Body 10 pt).
 
 ```powershell
 uv run python tests\make_fixtures.py fixtures
