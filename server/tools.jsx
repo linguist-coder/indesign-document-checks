@@ -143,6 +143,7 @@ function lcOnPasteboard(item) {
     if (item.parentPage !== null) return false;
     try {
         var parent = item.parent;
+        if (parent instanceof Character) return false; // anchored: belongs to the text that holds it
         if (parent && parent.hasOwnProperty('parentPage')) return false;
     } catch (e) {}
     return true;

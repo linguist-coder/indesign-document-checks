@@ -10,7 +10,7 @@ The checks come from my free InDesign scripts. Three call the same checking func
 | `check_table_of_contents` | Headings missing from the TOC, page numbers that moved, TOC lines with no heading | [indesign-toc-check](https://github.com/linguist-coder/indesign-toc-check) |
 | `list_style_overrides` | Settings a style holds itself instead of taking them from its Based On style, including ones with the same value as the parent | [indesign-style-overrides](https://github.com/linguist-coder/indesign-style-overrides) |
 | `list_link_problems` | Missing, modified and inaccessible links with their stored path and page | [indesign-missing-links-report](https://github.com/linguist-coder/indesign-missing-links-report) (rewritten) |
-| `list_pasteboard_items` | Objects on the pasteboard: type, spread, layer, text | [indesign-pasteboard-cleaner](https://github.com/linguist-coder/indesign-pasteboard-cleaner) (lists objects, deletes nothing) |
+| `list_pasteboard_items` | Objects on the pasteboard: type, spread, layer, text. Objects anchored in text are not listed separately. | [indesign-pasteboard-cleaner](https://github.com/linguist-coder/indesign-pasteboard-cleaner) (lists objects, deletes nothing) |
 | `list_open_documents` | Open documents with path, unsaved changes and page count | |
 | `export_idml` | Writes an IDML file next to the .indd. Never overwrites a file. | [indesign-export-idml](https://github.com/linguist-coder/indesign-export-idml) (one document) |
 
