@@ -14,6 +14,8 @@ The checks come from my free InDesign scripts. Three call the same checking func
 | `list_open_documents` | Open documents with path, unsaved changes and page count | |
 | `export_idml` | Writes an IDML file next to the .indd. Never overwrites a file. | [indesign-export-idml](https://github.com/linguist-coder/indesign-export-idml) (one document) |
 
+To delete pasteboard objects, use [indesign-pasteboard-mcp](https://github.com/linguist-coder/indesign-pasteboard-mcp). It works on a copy.
+
 ## What you need
 
 - Windows with InDesign running. Tested with InDesign 2027 (22.0). The server talks to InDesign through Windows COM, so it does not work on a Mac.
